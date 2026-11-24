@@ -23,9 +23,6 @@ namespace mtd
 
 			RayTracingPipeline(RayTracingPipeline&& other) noexcept;
 
-			// Setters
-			void setSamplesPerPixel(uint32_t spp) const { shaderRenderingInfo.samplesPerPixel = spp; }
-
 			// Binds the pipeline and performs the ray tracing
 			void traceRays
 			(

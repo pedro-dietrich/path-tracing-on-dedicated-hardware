@@ -4,7 +4,14 @@
 
 #include "CameraController.hpp"
 #include "GUIs/CameraSettingsGui.hpp"
-#include "GUIs/ProfilerGui.hpp"
+
+struct PathTracingData
+{
+	uint32_t sceneNumber = 0U;
+	uint32_t maxRecursionDepth = 12U;
+	uint32_t padding1 = 0U;
+	uint32_t padding2 = 0U;
+};
 
 // Main class responsible to interact with the engine
 class Application
@@ -30,14 +37,12 @@ class Application
 
 		// GUI for the camera settings
 		CameraSettingsGui cameraSettingsGui;
-		// GUI for the frame profiler
-		ProfilerGui profilerGui;
 
 		// Scene files
 		std::vector<const char*> scenes;
 
-		// Change scene event handle
-		mtd::EventCallbackHandle changeSceneCallbackHandle;
+		// Action event callback handle
+		mtd::EventCallbackHandle actionCallbackHandle;
 		// Index of the current scene being rendered
 		uint32_t currentSceneIndex = 0U;
 		// Change scene flag

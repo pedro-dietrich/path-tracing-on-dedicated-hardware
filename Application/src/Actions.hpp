@@ -11,14 +11,16 @@ enum Actions : uint32_t
 	Right,
 	Up,
 	Down,
-	RollCW,
-	RollCCW,
 	Run,
-	Jump,
 	ToggleCameraSettingsGui,
 	ToggleProfilerGui,
-	ChangeScene,
-	Screenshot
+	Screenshot,
+	CornellComputeScene,
+	DragonComputeScene,
+	SponzaComputeScene,
+	CornellRayTracingScene,
+	DragonRayTracingScene,
+	SponzaRayTracingScene
 };
 
 // Creates a mapping for all actions used by the application

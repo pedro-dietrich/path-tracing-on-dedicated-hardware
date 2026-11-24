@@ -1,10 +1,10 @@
 # Requests minimum CMake version
 cmake_minimum_required(VERSION 3.31)
 
-# Engine's application project
-project(MeltdownApp)
-# Engine's application name
-set(MELTDOWN_APP meltdown_app)
+# Application project
+project(PathTracing)
+# Application name
+set(APP app)
 
 # Defines language version to C++20
 set(CMAKE_CXX_STANDARD 20)
@@ -45,7 +45,7 @@ foreach(SHADER_SRC_FILE IN LISTS SHADER_SRC_FILES)
         COMMAND glslc -O --target-env=vulkan1.3 -MD -MF "${SHADER_DEPENDENCY_FILE}" -MT "${SHADER_OUTPUT}" "${SHADER_SRC_FILE}" -o "${SHADER_OUTPUT}"
         DEPFILE "${SHADER_DEPENDENCY_FILE}"
         DEPENDS ${SHADER_SRC_FILE}
-        COMMENT "[MELTDOWN APP] Compiled shader: ${SHADER_NAME}"
+        COMMENT "[PATH TRACING APP] Compiled shader: ${SHADER_NAME}"
         VERBATIM
     )
     list(APPEND SHADER_OUTPUTS ${SHADER_OUTPUT})
@@ -57,27 +57,27 @@ file(GLOB_RECURSE APP_SRC_FILES "src/**.cpp")
 
 # Creates a window only application (no terminal) for Windows on release builds
 if(WIN32 AND CMAKE_BUILD_TYPE MATCHES "^(Release|MinSizeRel)$")
-	add_executable(${MELTDOWN_APP} WIN32 ${APP_SRC_FILES})
-	add_compile_definitions(${MELTDOWN_APP} PRIVATE MTD_APP_WINDOW_ONLY)
+	add_executable(${APP} WIN32 ${APP_SRC_FILES})
+	add_compile_definitions(${APP} PRIVATE MTD_APP_WINDOW_ONLY)
 else()
-	add_executable(${MELTDOWN_APP} ${APP_SRC_FILES})
+	add_executable(${APP} ${APP_SRC_FILES})
 endif()
 
 # The application depends on the shaders compilation
-add_dependencies(${MELTDOWN_APP} SHADERS)
+add_dependencies(${APP} SHADERS)
 
 # Configures the Meltdown library
-target_link_libraries(${MELTDOWN_APP} PRIVATE meltdown imgui::imgui)
+target_link_libraries(${APP} PRIVATE meltdown imgui::imgui)
 
 # Copies DLL files when necessary
 if(WIN32 AND MTD_SHARED_LIB)
 	add_custom_command(
-		TARGET ${MELTDOWN_APP}
+		TARGET ${APP}
 		POST_BUILD
-		COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_RUNTIME_DLLS:${MELTDOWN_APP}> $<TARGET_FILE_DIR:${MELTDOWN_APP}>
+		COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_RUNTIME_DLLS:${APP}> $<TARGET_FILE_DIR:${APP}>
 		COMMAND_EXPAND_LISTS
 	)
 endif()
 
 # Copies the selected files to the install location
-install(TARGETS ${MELTDOWN_APP} DESTINATION .)
+install(TARGETS ${APP} DESTINATION .)

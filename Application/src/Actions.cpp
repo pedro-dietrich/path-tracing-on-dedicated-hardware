@@ -13,12 +13,13 @@ void mapActions()
 	mapAction(Actions::Right, {KeyCode::D});
 	mapAction(Actions::Up, {KeyCode::Space});
 	mapAction(Actions::Down, {KeyCode::LeftControl});
-	mapAction(Actions::RollCW, {KeyCode::LeftAlt, KeyCode::Period});
-	mapAction(Actions::RollCCW, {KeyCode::LeftAlt, KeyCode::Comma});
 	mapAction(Actions::Run, {KeyCode::LeftShift});
-	mapAction(Actions::Jump, {KeyCode::LeftShift, KeyCode::Space});
-	mapAction(Actions::ToggleCameraSettingsGui, {KeyCode::LeftControl, KeyCode::C});
-	mapAction(Actions::ToggleProfilerGui, {KeyCode::LeftControl, KeyCode::P});
-	mapAction(Actions::ChangeScene, {KeyCode::LeftControl, KeyCode::R});
-	mapAction(Actions::Screenshot, {KeyCode::LeftAlt, KeyCode::Semicolon});
+	mapAction(Actions::ToggleCameraSettingsGui, {KeyCode::C});
+	mapAction(Actions::CornellComputeScene, {KeyCode::Num1});
+	mapAction(Actions::DragonComputeScene, {KeyCode::Num2});
+	mapAction(Actions::SponzaComputeScene, {KeyCode::Num3});
+	mapAction(Actions::CornellRayTracingScene, {KeyCode::Num4});
+	mapAction(Actions::DragonRayTracingScene, {KeyCode::Num5});
+	mapAction(Actions::SponzaRayTracingScene, {KeyCode::Num6});
+	mapAction(Actions::Screenshot, {KeyCode::P});
 }

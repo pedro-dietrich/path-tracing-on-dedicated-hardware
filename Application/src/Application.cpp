@@ -1,48 +1,70 @@
 #include "Application.hpp"
 
 #include <meltdown/structs.hpp>
-#include <meltdown/model.hpp>
-
 #include "Actions.hpp"
-#include "Models/SpinningModel.hpp"
-#include "Models/RotatingModel.hpp"
+
+static PathTracingData pathTracingData;
 
 Application::Application()
-	: window{mtd::WindowInfo{1280U, 720U, 640, 360, "Meltdown"}},
-	meltdownEngine{mtd::EngineInfo{"Meltdown Application", 1U, 0U, 0U, true}, window}
+	: window{mtd::WindowInfo{1920U, 1080U, 600, 300, "Path Tracing"}},
+	meltdownEngine{mtd::EngineInfo{"Path Tracing on Dedicated Hardware", 1U, 0U, 0U, true}, window}
 {
 	mapActions();
-	mtd::ModelHandler::registerModel<SpinningModel>("spinning");
-	mtd::ModelHandler::registerModel<RotatingModel>("rotating");
 
 	meltdownEngine.initializeGui(window);
 	meltdownEngine.addGuiWindow(&cameraSettingsGui);
-	meltdownEngine.addGuiWindow(&profilerGui);
 
 	scenes =
 	{
-		"meltdown_demo.json",
-		"cellular_automaton.json"
+		"cornell_compute.json",
+		"dragon_compute.json",
+		"sponza_compute.json",
+		"cornell_ray_tracing.json",
+		"dragon_ray_tracing.json",
+		"sponza_ray_tracing.json"
 	};
-
-	if(meltdownEngine.isRayTracingEnabled())
-		scenes.push_back("ray_tracing.json");
 
 	meltdownEngine.loadScene(scenes[currentSceneIndex]);
 
 	meltdownEngine.setClearColor(mtd::Vec4{0.3f, 0.6f, 1.0f, 1.0f});
 	meltdownEngine.setVSync(false);
 
-	changeSceneCallbackHandle = mtd::EventManager::addCallback([this](const mtd::ActionStartEvent& event)
+	mtd::EventManager::dispatch<mtd::UpdateGpuBufferEvent>("PathTracingData", sizeof(PathTracingData), &pathTracingData);
+
+	actionCallbackHandle = mtd::EventManager::addCallback([this](const mtd::ActionStartEvent& event)
 	{
-		if(event.getAction() == Actions::ChangeScene)
-			changeScene = true;
-		if(event.getAction() == Actions::Screenshot)
-			takeScreenshot = true;
+		switch(event.getAction())
+		{
+			case Actions::CornellComputeScene:
+				changeScene = true;
+				currentSceneIndex = 0U;
+				break;
+			case Actions::DragonComputeScene:
+				changeScene = true;
+				currentSceneIndex = 1U;
+				break;
+			case Actions::SponzaComputeScene:
+				changeScene = true;
+				currentSceneIndex = 2U;
+				break;
+			case Actions::CornellRayTracingScene:
+				changeScene = true;
+				currentSceneIndex = 3U;
+				break;
+			case Actions::DragonRayTracingScene:
+				changeScene = true;
+				currentSceneIndex = 4U;
+				break;
+			case Actions::SponzaRayTracingScene:
+				changeScene = true;
+				currentSceneIndex = 5U;
+				break;
+			case Actions::Screenshot:
+				takeScreenshot = true;
+				break;
+		}
 	});
 }
-
-static mtd::Vec4 lightData{0.6f, 0.8f, 0.0f, 0.2f};
 
 void Application::run()
 {
@@ -54,7 +76,7 @@ void Application::run()
 			cameraController.update(deltaTime);
 			if(changeScene)
 			{
-				currentSceneIndex = (currentSceneIndex + 1U) % scenes.size();
+				pathTracingData.sceneNumber = currentSceneIndex;
 				mtd::EventManager::dispatch<mtd::ChangeSceneEvent>(scenes[currentSceneIndex]);
 				changeScene = false;
 			}
@@ -63,12 +85,7 @@ void Application::run()
 				mtd::EventManager::dispatch<mtd::ScreenshotEvent>();
 				takeScreenshot = false;
 			}
-
-			if(currentSceneIndex == 0U)
-			{
-				lightData += deltaTime * mtd::Vec4{-lightData.z, 0.0f, lightData.x, 0.0f};
-				mtd::EventManager::dispatch<mtd::UpdateGpuBufferEvent>("LightData", sizeof(LightData), &lightData);
-			}
+			mtd::EventManager::dispatch<mtd::UpdateGpuBufferEvent>("PathTracingData", sizeof(PathTracingData), &pathTracingData);
 		}
 	);
 }

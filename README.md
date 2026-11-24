@@ -1,19 +1,25 @@
-# Meltdown Engine
+# Path Tracing on Dedicated Hardware
 
 ## Description
 
-**Meltdown Engine** is a cross platform graphics engine, using the **Vulkan** API for rendering, and is written in C++.
-The engine aims to be lightweight and to achieve high performance.
+This project aims to benchmark and analyse the performance difference of a Path Tracing based renderer
+when using compute shaders and the Ray Tracing dedicated hardware via the Ray Tracing pipeline.
 
-Intended features for this project include:
-- Render models using the Vulkan API;
-- Load textures, models and scenes from external files;
-- Support the Ray Tracing pipeline for path traced rendering;
-- Simulate physics;
-- Include an editor for intuitively creating and altering the scenes.
+Built on top of Meltdown Engine.
 
 
 ## Install Guide
+
+This projects requires a GPU that supports Vulkan 1.2 (or newer) and the Vulkan extensions for the Ray Tracing pipeline:
+- `vk::KHRRayTracingPipelineExtensionName`
+- `vk::KHRAccelerationStructureExtensionName`
+- `vk::KHRDeferredHostOperationsExtensionName`
+- `vk::KHRBufferDeviceAddressExtensionName`
+- `vk::EXTDescriptorIndexingExtensionName`
+
+If the Ray Tracing pipeline extensions are not met, the program will fail to load the Ray Tracing pipeline dependant scenes.
+
+---
 
 Required tools to install and execute the **Meltdown Engine** in a development environment:
 - [CMake](https://cmake.org) (version 3.31 or higher), as well as a
@@ -36,7 +42,7 @@ vcpkg --version
 glslc --version
 ```
 
-If they are not accessible, try adding the executables to the **PATH**.
+If these commands are not recognized, verify if the executables are added to the **PATH** environment variable.
 
 ---
 

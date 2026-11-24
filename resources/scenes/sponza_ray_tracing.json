@@ -1,0 +1,247 @@
+{
+	"scene-loader-version": "0.2.3",
+	"camera":
+	{
+		"orthographic": false,
+		"fov": 75.0,
+		"near-plane": 0.01,
+		"far-plane": 1000.0,
+		"view-width": 10.0,
+		"position": [-5.0, -6.0, -0.5],
+		"yaw": 1.57,
+		"pitch": 0.3
+	},
+	"gpu-resources":
+	{
+		"buffers":
+		[
+			{
+				"name": "PathTracingData",
+				"type": 1,
+				"size": 16
+			}
+		],
+		"images": []
+	},
+	"descriptor-layouts":
+	[
+		{
+			"descriptors":
+			[
+				{
+					"binding": 0,
+					"type": 0,
+					"shader-stage": 127,
+					"count": 1
+				},
+				{
+					"binding": 1,
+					"type": 1,
+					"shader-stage": 127,
+					"count": 1
+				},
+				{
+					"binding": 2,
+					"type": 1,
+					"shader-stage": 127,
+					"count": 1
+				},
+				{
+					"binding": 3,
+					"type": 1,
+					"shader-stage": 127,
+					"count": 1
+				},
+				{
+					"binding": 4,
+					"type": 1,
+					"shader-stage": 127,
+					"count": 1
+				},
+				{
+					"binding": 5,
+					"type": 1,
+					"shader-stage": 127,
+					"count": 1
+				},
+				{
+					"binding": 6,
+					"type": 1,
+					"shader-stage": 127,
+					"count": 1
+				},
+				{
+					"binding": 7,
+					"type": 1,
+					"shader-stage": 127,
+					"count": 1
+				},
+				{
+					"binding": 8,
+					"type": 4,
+					"shader-stage": 120,
+					"count": 1
+				},
+				{
+					"binding": 9,
+					"type": 0,
+					"shader-stage": 127,
+					"count": 1
+				},
+				{
+					"binding": 10,
+					"type": 3,
+					"shader-stage": 127,
+					"count": 43
+				}
+			]
+		}
+	],
+	"descriptor-sets":
+	[
+		{
+			"layout": 0,
+			"resources":
+			[
+				["Camera"],
+				["VertexBuffer"],
+				["IndexBuffer"],
+				["SubmeshBuffer"],
+				["MaterialBuffer"],
+				["MaterialIndexingBuffer"],
+				["MaterialSetBuffer"],
+				["RenderObjectsBuffer"],
+				["TLAS"],
+				["PathTracingData"],
+				["Textures"]
+			]
+		}
+	],
+	"framebuffers": [],
+	"rasterization-pipelines": [],
+	"compute-pipelines": [],
+	"ray-tracing-pipelines":
+	[
+		{
+			"name": "Sponza Ray Tracing Pipeline",
+			"ray-gen-shader": "path-tracing.rgen.spv",
+			"closest-hit-shader": "sponza-atrium.rchit.spv",
+			"miss-shader": "path-tracing.rmiss.spv",
+			"descriptor-layouts": [0],
+			"descriptor-sets": [0],
+			"resolution-ratio-horizontal": 0.5,
+			"resolution-ratio-vertical": 0.5
+		}
+	],
+	"framebuffer-pipelines":
+	[
+		{
+			"name": "Framebuffer Pipeline",
+			"vertex-shader": "framebuffer.vert.spv",
+			"fragment-shader": "framebuffer.frag.spv",
+			"target-framebuffer": -1,
+			"descriptor-layouts": [],
+			"descriptor-sets": [],
+			"input-attachments": [],
+			"compute-storage-images": [],
+			"ray-tracing-storage-images": [0],
+			"dependencies": []
+		}
+	],
+	"meshes": ["meshes/sponza_atrium.mesh"],
+	"build-bvh": false,
+	"textures":
+	[
+		"textures/sponza_atrium/lion.tga",
+		"textures/sponza_atrium/lion_ddn.tga",
+		"textures/sponza_atrium/background.tga",
+		"textures/sponza_atrium/background_ddn.tga",
+		"textures/sponza_atrium/vase_plant.tga",
+		"textures/sponza_atrium/sponza_arch_diff.tga",
+		"textures/sponza_atrium/sponza_arch_ddn.tga",
+		"textures/sponza_atrium/sponza_bricks_a_diff.tga",
+		"textures/sponza_atrium/sponza_bricks_a_ddn.tga",
+		"textures/sponza_atrium/sponza_ceiling_a_diff.tga",
+		"textures/sponza_atrium/sponza_ceiling_a_ddn.tga",
+		"textures/sponza_atrium/chain_texture.tga",
+		"textures/sponza_atrium/chain_texture_ddn.tga",
+		"textures/sponza_atrium/sponza_column_a_diff.tga",
+		"textures/sponza_atrium/sponza_column_a_ddn.tga",
+		"textures/sponza_atrium/sponza_column_b_diff.tga",
+		"textures/sponza_atrium/sponza_column_b_ddn.tga",
+		"textures/sponza_atrium/sponza_column_c_diff.tga",
+		"textures/sponza_atrium/sponza_column_c_ddn.tga",
+		"textures/sponza_atrium/sponza_details_diff.tga",
+		"textures/sponza_atrium/sponza_details_ddn.tga",
+		"textures/sponza_atrium/sponza_fabric_diff.tga",
+		"textures/sponza_atrium/sponza_fabric_ddn.tga",
+		"textures/sponza_atrium/sponza_curtain_diff.tga",
+		"textures/sponza_atrium/sponza_curtain_ddn.tga",
+		"textures/sponza_atrium/sponza_fabric_blue_diff.tga",
+		"textures/sponza_atrium/sponza_fabric_green_diff.tga",
+		"textures/sponza_atrium/sponza_curtain_green_diff.tga",
+		"textures/sponza_atrium/sponza_curtain_blue_diff.tga",
+		"textures/sponza_atrium/sponza_flagpole_diff.tga",
+		"textures/sponza_atrium/sponza_flagpole_ddn.tga",
+		"textures/sponza_atrium/sponza_floor_a_diff.tga",
+		"textures/sponza_atrium/sponza_floor_a_ddn.tga",
+		"textures/sponza_atrium/sponza_thorn_diff.tga",
+		"textures/sponza_atrium/sponza_thorn_ddn.tga",
+		"textures/sponza_atrium/sponza_roof_diff.tga",
+		"textures/sponza_atrium/sponza_roof_ddn.tga",
+		"textures/sponza_atrium/vase_dif.tga",
+		"textures/sponza_atrium/vase_ddn.tga",
+		"textures/sponza_atrium/vase_hanging.tga",
+		"textures/sponza_atrium/vase_hanging_ddn.tga",
+		"textures/sponza_atrium/vase_round.tga",
+		"textures/sponza_atrium/vase_round_ddn.tga"
+	],
+	"materials":
+	[
+		"materials/sponza_atrium/arch.mtrl",
+		"materials/sponza_atrium/background.mtrl",
+		"materials/sponza_atrium/bricks.mtrl",
+		"materials/sponza_atrium/ceiling.mtrl",
+		"materials/sponza_atrium/chain.mtrl",
+		"materials/sponza_atrium/column_a.mtrl",
+		"materials/sponza_atrium/column_b.mtrl",
+		"materials/sponza_atrium/column_c.mtrl",
+		"materials/sponza_atrium/details.mtrl",
+		"materials/sponza_atrium/fabric_a.mtrl",
+		"materials/sponza_atrium/fabric_c.mtrl",
+		"materials/sponza_atrium/fabric_d.mtrl",
+		"materials/sponza_atrium/fabric_e.mtrl",
+		"materials/sponza_atrium/fabric_f.mtrl",
+		"materials/sponza_atrium/fabric_g.mtrl",
+		"materials/sponza_atrium/flagpole.mtrl",
+		"materials/sponza_atrium/floor.mtrl",
+		"materials/sponza_atrium/gray.mtrl",
+		"materials/sponza_atrium/leaf.mtrl",
+		"materials/sponza_atrium/lion.mtrl",
+		"materials/sponza_atrium/roof.mtrl",
+		"materials/sponza_atrium/vase.mtrl",
+		"materials/sponza_atrium/vase_hanging.mtrl",
+		"materials/sponza_atrium/vase_plant.mtrl",
+		"materials/sponza_atrium/vase_round.mtrl"
+	],
+	"material-sets":
+	[
+		[17, 1, 19, 23, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 21, 22, 24]
+	],
+	"instances":
+	[
+		{
+			"pipeline-id": 0,
+			"mesh-id": 0,
+			"material-set-id": 0,
+			"transform":
+			[
+				-0.01, 0.0, 0.0, 0.0,
+				0.0, -0.01, 0.0, 0.0,
+				0.0, 0.0, 0.01, 0.0,
+				0.0, 0.0, 0.0, 1.0
+			],
+			"visible": true
+		}
+	]
+}

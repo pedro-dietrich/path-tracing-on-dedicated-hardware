@@ -1,0 +1,141 @@
+#version 460
+
+#include "structs.glsl"
+#include "utils.glsl"
+#include "brdf.glsl"
+
+
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(std430, push_constant) uniform PushConstant
+{
+	uvec2 imagesSize;
+	uint iterationCounter;
+	uint instanceCount;
+} computeData;
+
+layout(set = 0, binding = 0) uniform CameraMatrices
+{
+	mat4 projection;
+	mat4 view;
+	mat4 projectionView;
+	mat4 inverseView;
+	mat4 inverseProjection;
+} camera;
+layout(set = 0, binding = 1) readonly buffer VertexBuffer
+{
+	Vertex vertices[];
+};
+layout(set = 0, binding = 2) readonly buffer IndexBuffer
+{
+	uint indices[];
+};
+layout(set = 0, binding = 3) readonly buffer Submeshes
+{
+	Submesh submeshes[];
+};
+layout(set = 0, binding = 4) readonly buffer Materials
+{
+	MaterialData materialData[];
+};
+layout(set = 0, binding = 5) readonly buffer MaterialIndexing
+{
+	uint materialOffsets[];
+};
+layout(set = 0, binding = 6) readonly buffer MaterialSets
+{
+	uint materialIDs[];
+};
+layout(set = 0, binding = 7) readonly buffer RenderObjects
+{
+	RenderObject instances[];
+};
+layout(set = 0, binding = 8) readonly buffer BlasBVH4
+{
+	uint blasData[];
+};
+layout(set = 0, binding = 9) uniform PathTracingData
+{
+	uint sceneNumber;
+	uint maxRecursionDepth;
+	uint padding1;
+	uint padding2;
+} auxData;
+
+layout(set = 1, binding = 0, rgba8) uniform image2D outputImage;
+layout(set = 1, binding = 1, rgba32f) uniform image2D images[];
+
+#include "bvh4.glsl"
+
+
+vec3 miss(uint bounce, vec3 rayDirection)
+{
+	if(auxData.sceneNumber == 1U)
+	{
+		if(bounce == 0U)
+			return vec3(0.0f);
+		else
+			return max(vec3(1.5f) * dot(rayDirection, vec3(0.1732f, -0.9f, -0.4f)), vec3(0.0f));
+	}
+	return vec3(0.0f);
+}
+
+vec3 tracePath(Ray ray, inout uint randomState)
+{
+	vec3 accumulatedLight = vec3(0.0f, 0.0f, 0.0f);
+	vec3 throughput = vec3(1.0f, 1.0f, 1.0f);
+
+	for(uint bounce = 0U; bounce < auxData.maxRecursionDepth; bounce++)
+	{
+		HitInfo hitInfo = traceRay(ray, instances[0]);
+		if(!hitInfo.hit)
+		{
+			accumulatedLight += throughput * miss(bounce, ray.direction);
+			break;
+		}
+
+		MaterialData material = materialData[hitInfo.materialOffset];
+		accumulatedLight += throughput * material.emissionAndIoR.rgb;
+
+		SampleData sampleData = sampleBRDF
+		(
+			-ray.direction, hitInfo.normal, randomState,
+			material.diffuse.rgb, material.roughness, material.metallic
+		);
+		if(!sampleData.valid) break;
+
+		ray.origin += ray.direction * hitInfo.t + 1e-6 * hitInfo.normal;
+		ray.direction = sampleData.newRayDirection;
+
+		throughput *= sampleData.weight;
+
+		if(russianRoulette(bounce, throughput, randomState)) break;
+	}
+
+	return accumulatedLight;
+}
+
+void main()
+{
+	ivec2 coord = ivec2(gl_GlobalInvocationID.xy);
+	if(coord.x >= computeData.imagesSize.x || coord.y >= computeData.imagesSize.y) return;
+
+	uint randomState = initializeRandomSeed(computeData.imagesSize.x * coord.y + coord.x, computeData.iterationCounter);
+
+	vec2 jitter = vec2(randomFloat(randomState), randomFloat(randomState));
+	vec2 uv = 2.0f * ((gl_GlobalInvocationID.xy + jitter) / vec2(computeData.imagesSize)) - 1.0f;
+	vec4 farPoint = camera.inverseProjection * vec4(uv, 1.0f, 1.0f);
+
+	Ray ray;
+	ray.origin = camera.inverseView[3].xyz;
+	ray.direction = normalize((camera.inverseView * (farPoint / farPoint.w)).xyz - ray.origin);
+
+	vec3 sampledLight = tracePath(ray, randomState);
+
+	vec3 accumulatedLight = imageLoad(images[0], ivec2(coord)).xyz;
+	accumulatedLight += (sampledLight - accumulatedLight) / (computeData.iterationCounter + 1U);
+	imageStore(images[0], ivec2(coord), vec4(accumulatedLight, 1.0f));
+
+	reinhardToneMapping(accumulatedLight);
+	imageStore(outputImage, coord, vec4(accumulatedLight, 1.0f));
+}

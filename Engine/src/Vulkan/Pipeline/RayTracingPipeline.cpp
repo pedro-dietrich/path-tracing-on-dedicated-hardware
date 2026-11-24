@@ -14,7 +14,7 @@ mtd::RayTracingPipeline::RayTracingPipeline
 	resourceManager{resourceManager},
 	outputImage{mtdDevice},
 	accumulationImage{mtdDevice},
-	shaderRenderingInfo{1U, 10U, 0U}
+	shaderRenderingInfo{0U}
 {
 	loadShaderModules();
 	createDescriptorSetLayouts();
@@ -267,7 +267,7 @@ void mtd::RayTracingPipeline::createRayTracingPipeline(const vk::detail::Dispatc
 	pipelineCreateInfo.pStages = shaderStageInfos.data();
 	pipelineCreateInfo.groupCount = static_cast<uint32_t>(shaderGroupCreateInfos.size());
 	pipelineCreateInfo.pGroups = shaderGroupCreateInfos.data();
-	pipelineCreateInfo.maxPipelineRayRecursionDepth = shaderRenderingInfo.maxRecursionDepth;
+	pipelineCreateInfo.maxPipelineRayRecursionDepth = 12U;
 	pipelineCreateInfo.pLibraryInfo = nullptr;
 	pipelineCreateInfo.pLibraryInterface = nullptr;
 	pipelineCreateInfo.pDynamicState = nullptr;

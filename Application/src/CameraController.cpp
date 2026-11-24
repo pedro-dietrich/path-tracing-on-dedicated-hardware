@@ -79,12 +79,6 @@ void CameraController::registerCallbacks()
 			case Actions::Run:
 				maxSpeed = 2.0f;
 				break;
-			case Actions::RollCCW:
-				rollSpeed += 1e-5f;
-				break;
-			case Actions::RollCW:
-				rollSpeed -= 1e-5f;
-				break;
 			default:
 				return;
 		}
@@ -114,12 +108,6 @@ void CameraController::registerCallbacks()
 				break;
 			case Actions::Run:
 				maxSpeed = 1.0f;
-				break;
-			case Actions::RollCCW:
-				rollSpeed -= 1e-5f;
-				break;
-			case Actions::RollCW:
-				rollSpeed += 1e-5f;
 				break;
 			default:
 				return;

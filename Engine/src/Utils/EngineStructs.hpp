@@ -220,16 +220,12 @@ namespace mtd
 	{
 		UIntVec2 imagesSize = UIntVec2{0U, 0U};
 		uint32_t iterationCounter = 0U;
-		uint32_t samplesPerPixel = 1U;
-		uint32_t maxRecursionDepth = 4U;
 		uint32_t instanceCount = 0U;
 	};
 
 	// Ray tracing push constant struct
 	struct RayTracingRenderData
 	{
-		uint32_t samplesPerPixel = 1U;
-		uint32_t maxRecursionDepth = 4U;
 		uint32_t accumulatedFrames = 0U;
 	};
 }
