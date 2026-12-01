@@ -53,13 +53,20 @@ layout(set = 0, binding = 9) uniform PathTracingData
 	uint padding1;
 	uint padding2;
 } auxData;
-layout(set = 0, binding = 10) uniform sampler2D textures[43];
+layout(set = 0, binding = 10) buffer Benchmark
+{
+	PixelMetrics pixelMetrics[];
+};
+layout(set = 0, binding = 11) uniform sampler2D textures[43];
 
 #include "surface.glsl"
+#include "benchmark.glsl"
 
 
 void main()
 {
+	benchmarkHitRT(gl_LaunchIDEXT.xy, gl_LaunchSizeEXT.x);
+
 	RenderObject instance = instances[gl_InstanceCustomIndexEXT];
 	Submesh submesh = submeshes[instance.submeshOffset + gl_GeometryIndexEXT];
 	uint indexOffset = submesh.indexOffset + 3U * gl_PrimitiveID;
@@ -93,6 +100,7 @@ void main()
 
 		if(russianRoulette(payload.recursionDepth, payload.throughput, payload.randomState)) return;
 
+		benchmarkRayRT(gl_LaunchIDEXT.xy, gl_LaunchSizeEXT.x);
 		traceRayEXT
 		(
 			accelerationStructure,

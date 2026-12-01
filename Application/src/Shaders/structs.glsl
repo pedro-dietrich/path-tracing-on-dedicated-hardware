@@ -112,6 +112,14 @@ struct HitInfo
 };
 #endif
 
+struct PixelMetrics
+{
+	uint rayCount;
+	uint aabbTests;
+	uint triangleTests;
+	uint hits;
+};
+
 const uint LEAF_NODE = 0x80000000U;
 const uint INVALID_NODE = 0xFFFFFFFFU;
 const uint RAY_TRAVERSAL_STACK_SIZE = 128U;

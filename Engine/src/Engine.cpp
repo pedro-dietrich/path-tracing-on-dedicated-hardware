@@ -7,13 +7,17 @@
 #include "Event/EventManager.hpp"
 #include "Vulkan/Image/SamplerManager.hpp"
 
+constexpr uint32_t WARMUP_COUNT = 50U;
+constexpr uint32_t MEASUREMENT_COUNT = 100U;
+
 mtd::Engine::Engine(const EngineInfo& info, Window& window)
 	: vulkanInstance{info},
 	surface{vulkanInstance.getInstance(), window.windowHandler.get()},
 	device{vulkanInstance.getInstance(), surface.getSurface(), info.enableRayTracing},
 	swapchain{device, surface.getSurface(), window.getDimensions()},
 	commandHandler{device},
-	renderer{device},
+	benchmark{BenchmarkMode::Performance, window.getDimensions(), WARMUP_COUNT, MEASUREMENT_COUNT},
+	renderer{device, benchmark, swapchain.getFrameCount()},
 	scene{device},
 	camera{window.getAspectRatio()},
 	imGuiHandler{device.getDevice()},
@@ -51,6 +55,13 @@ void mtd::Engine::run(Window& window, const std::function<void(double)>& onUpdat
 	running.store(pWindowHandler->keepOpen());
 	std::thread updateThread{&Engine::updateLoop, this, onUpdateCallback};
 
+	using ChronoClock = std::chrono::steady_clock;
+	using ChronoTime = ChronoClock::time_point;
+	using ChronoDuration = std::chrono::duration<float, std::milli>;
+	ChronoTime lastFrameTime = ChronoClock::now();
+
+	sampleCount = 0U;
+
 	while(running.load())
 	{
 		if(shouldLoadScene.load())
@@ -76,6 +87,19 @@ void mtd::Engine::run(Window& window, const std::function<void(double)>& onUpdat
 			updateEngine(pWindowHandler);
 
 		running.store(pWindowHandler->keepOpen());
+
+		const ChronoTime frameTime = ChronoClock::now();
+		const double frameInMilliseconds = ChronoDuration{frameTime - lastFrameTime}.count();
+		lastFrameTime = frameTime;
+		benchmark.addFrameSample(frameInMilliseconds);
+
+		if(sampleCount == WARMUP_COUNT + MEASUREMENT_COUNT + 10U)
+		{
+			benchmark.queryGpuMemory(device.getPhysicalDevice());
+			benchmark.exportCSV();
+		}
+		sampleCount++;
+
 		PROFILER_END_FRAME();
 	}
 
@@ -103,6 +127,7 @@ void mtd::Engine::loadScene(const char* sceneFile)
 		"Camera", GpuBufferType::Uniform, GpuMemoryUsage::Auto, sizeof(CameraMatrices)
 	);
 	renderer.createRenderObjectsBuffer(resourceManager);
+	benchmark.configure(resourceManager, swapchain.getFrame(0U).getDimensions(), sceneFile);
 
 	scene.loadScene
 	(
@@ -119,6 +144,7 @@ void mtd::Engine::loadScene(const char* sceneFile)
 	scene.allocateResources(pipelines);
 	configureDescriptors();
 
+	sampleCount = 0U;
 	scene.start();
 
 	shouldLoadScene.store(false);
@@ -289,6 +315,7 @@ void mtd::Engine::updateEngine(WindowHandler* const pWindowHandler)
 	}
 
 	camera.setAspectRatio(pWindowHandler->getAspectRatio());
+	benchmark.configure(resourceManager, pWindowHandler->getDimensions());
 
 	shouldUpdateEngine.store(false);
 }

@@ -15,20 +15,29 @@ mtd::Device::Device(const vk::Instance& vulkanInstance, const vk::SurfaceKHR sur
 	std::vector<const char*> extensions;
 	selectExtensions(extensions);
 
+	vk::PhysicalDeviceSynchronization2Features syncFeatures{};
+	syncFeatures.synchronization2 = vk::True;
+	syncFeatures.pNext = nullptr;
+
 	vk::PhysicalDeviceDescriptorIndexingFeatures descriptorIndexingFeatures{};
 	descriptorIndexingFeatures.runtimeDescriptorArray = vk::True;
 	descriptorIndexingFeatures.descriptorBindingPartiallyBound = vk::True;
 	descriptorIndexingFeatures.descriptorBindingVariableDescriptorCount = vk::True;
 	descriptorIndexingFeatures.shaderSampledImageArrayNonUniformIndexing = vk::True;
+	descriptorIndexingFeatures.pNext = &syncFeatures;
+
 	vk::PhysicalDevice16BitStorageFeatures sixteenBitStorageFeatures{};
 	sixteenBitStorageFeatures.storageBuffer16BitAccess = vk::True;
 	sixteenBitStorageFeatures.pNext = &descriptorIndexingFeatures;
+
 	vk::PhysicalDeviceBufferDeviceAddressFeaturesKHR bufferDeviceAddressFeatures{};
 	bufferDeviceAddressFeatures.bufferDeviceAddress = vk::True;
 	bufferDeviceAddressFeatures.pNext = &sixteenBitStorageFeatures;
+
 	vk::PhysicalDeviceAccelerationStructureFeaturesKHR accelerationFeatures{};
 	accelerationFeatures.accelerationStructure = vk::True;
 	accelerationFeatures.pNext = &bufferDeviceAddressFeatures;
+
 	vk::PhysicalDeviceRayTracingPipelineFeaturesKHR rayTracingFeatures{};
 	rayTracingFeatures.rayTracingPipeline = vk::True;
 	rayTracingFeatures.pNext = &accelerationFeatures;
@@ -40,11 +49,11 @@ mtd::Device::Device(const vk::Instance& vulkanInstance, const vk::SurfaceKHR sur
 	physicalDevice.getPhysicalDevice().getFeatures2(&physicalDeviceFeatures2);
 	if
 	(
-		!rayTracingFeatures.rayTracingPipeline ||
-		!accelerationFeatures.accelerationStructure ||
-		!bufferDeviceAddressFeatures.bufferDeviceAddress ||
-		!sixteenBitStorageFeatures.storageBuffer16BitAccess ||
-		!descriptorIndexingFeatures.runtimeDescriptorArray
+		!rayTracingFeatures.rayTracingPipeline
+		|| !accelerationFeatures.accelerationStructure
+		|| !bufferDeviceAddressFeatures.bufferDeviceAddress
+		|| !sixteenBitStorageFeatures.storageBuffer16BitAccess
+		|| !descriptorIndexingFeatures.runtimeDescriptorArray
 	)
 	{
 		rayTracingEnabled = false;
@@ -105,7 +114,6 @@ void mtd::Device::selectExtensions(std::vector<const char*>& extensions) const
 	{
 		extensions =
 		{
-			vk::KHRSwapchainExtensionName,
 			vk::KHRRayTracingPipelineExtensionName,
 			vk::KHRAccelerationStructureExtensionName,
 			vk::KHRDeferredHostOperationsExtensionName,
@@ -113,8 +121,6 @@ void mtd::Device::selectExtensions(std::vector<const char*>& extensions) const
 			vk::EXTDescriptorIndexingExtensionName
 		};
 	}
-	else
-	{
-		extensions = {vk::KHRSwapchainExtensionName};
-	}
+	extensions.push_back(vk::KHRSwapchainExtensionName);
+	extensions.push_back(vk::EXTMemoryBudgetExtensionName);
 }

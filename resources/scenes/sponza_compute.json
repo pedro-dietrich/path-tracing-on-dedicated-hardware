@@ -54,9 +54,9 @@
 				},
 				{
 					"binding": 4,
-					"type": 3,
+					"type": 1,
 					"shader-stage": 127,
-					"count": 43
+					"count": 1
 				},
 				{
 					"binding": 5,
@@ -84,15 +84,21 @@
 				},
 				{
 					"binding": 9,
-					"type": 1,
+					"type": 0,
 					"shader-stage": 127,
 					"count": 1
 				},
 				{
 					"binding": 10,
-					"type": 0,
+					"type": 1,
 					"shader-stage": 127,
 					"count": 1
+				},
+				{
+					"binding": 11,
+					"type": 3,
+					"shader-stage": 127,
+					"count": 43
 				}
 			]
 		}
@@ -107,13 +113,14 @@
 				["VertexBuffer"],
 				["IndexBuffer"],
 				["SubmeshBuffer"],
-				["Textures"],
 				["MaterialBuffer"],
 				["MaterialIndexingBuffer"],
 				["MaterialSetBuffer"],
 				["RenderObjectsBuffer"],
 				["BVH4_BLAS"],
-				["PathTracingData"]
+				["PathTracingData"],
+				["Benchmark"],
+				["Textures"]
 			]
 		}
 	],
@@ -126,8 +133,8 @@
 			"compute-shader": "sponza-atrium.comp.spv",
 			"descriptor-layouts": [0],
 			"descriptor-sets": [0],
-			"resolution-ratio-horizontal": 1.00,
-			"resolution-ratio-vertical": 1.00,
+			"resolution-ratio-horizontal": 1.0,
+			"resolution-ratio-vertical": 1.0,
 			"workgroups": [-1, -1, 1],
 			"workgroup-size": [8, 8, 1]
 		}

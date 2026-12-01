@@ -201,6 +201,30 @@ bool mtd::ResourceManager::updateBufferData
 	return true;
 }
 
+bool mtd::ResourceManager::copyFromBufferToBuffer
+(
+	ResourceID srcID, ResourceID dstID, uint64_t copySize, uint64_t srcOffset, uint64_t dstOffset
+)
+{
+	if(srcID == 0U || dstID == 0U || copySize == 0UL) return false;
+	BufferIterator srcIt = buffers.find(srcID);
+	BufferIterator dstIt = buffers.find(dstID);
+	if(srcIt == buffers.cend() || dstIt == buffers.cend()) return false;
+
+	dstIt->second.copyDataFromBuffer(srcIt->second, commandHandler, copySize, srcOffset, dstOffset);
+	return true;
+}
+
+bool mtd::ResourceManager::copyDataFromBuffer(ResourceID id, uint64_t copySize, void* dstData, uint64_t bufferOffset)
+{
+	if(id == 0U || copySize == 0UL) return false;
+	BufferIterator bufferIterator = buffers.find(id);
+	if(bufferIterator == buffers.cend()) return false;
+
+	bufferIterator->second.copyMemoryFromBuffer(copySize, dstData, bufferOffset);
+	return true;
+}
+
 bool mtd::ResourceManager::resizeBuffer(ResourceID id, uint64_t newSize)
 {
 	if(id == 0U) return false;

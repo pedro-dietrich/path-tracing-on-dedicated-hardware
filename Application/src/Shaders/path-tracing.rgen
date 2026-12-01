@@ -21,15 +21,23 @@ layout(set = 0, binding = 0) uniform CameraMatrices
 	mat4 inverseProjection;
 } camera;
 layout(set = 0, binding = 8) uniform accelerationStructureEXT accelerationStructure;
+layout(set = 0, binding = 10) buffer Benchmark
+{
+	PixelMetrics pixelMetrics[];
+};
 
 layout(set = 1, binding = 0, rgba8) uniform image2D outputImage;
 layout(set = 1, binding = 1, rgba32f) uniform image2D accumulationImage;
+
+#include "benchmark.glsl"
 
 
 void main()
 {
 	vec2 pixelCoord = gl_LaunchIDEXT.xy;
 	vec2 inverseScreenSize = 2.0f / gl_LaunchSizeEXT.xy;
+
+	benchmarkInitializeRT(gl_LaunchIDEXT.xy, gl_LaunchSizeEXT.x);
 
 	Ray ray;
 	ray.origin = camera.inverseView[3].xyz;
@@ -44,6 +52,7 @@ void main()
 	vec4 farPoint = camera.inverseProjection * vec4(uv, 1.0f, 1.0f);
 	ray.direction = normalize((camera.inverseView * (farPoint / farPoint.w)).xyz - ray.origin);
 
+	benchmarkRayRT(gl_LaunchIDEXT.xy, gl_LaunchSizeEXT.x);
 	traceRayEXT
 	(
 		accelerationStructure,

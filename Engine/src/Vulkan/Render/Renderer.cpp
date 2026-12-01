@@ -5,9 +5,10 @@
 #include "../../Utils/Logger.hpp"
 #include "../../Utils/Profiler.hpp"
 
-mtd::Renderer::Renderer(const Device& mtdDevice)
+mtd::Renderer::Renderer(const Device& mtdDevice, Benchmark& benchmark, uint32_t framesInFlight)
 	: mtdDevice{mtdDevice},
-	clearValues{vk::ClearColorValue{0.1f, 0.1f, 0.1f, 1.0f}, vk::ClearDepthStencilValue{1.0f, 0U}}
+	clearValues{vk::ClearColorValue{0.1f, 0.1f, 0.1f, 1.0f}, vk::ClearDepthStencilValue{1.0f, 0U}},
+	timer{mtdDevice, framesInFlight}, benchmark{benchmark}
 {
 	screenshotCallbackHandle = EventManager::addCallback([this](const ScreenshotEvent& event)
 	{
@@ -51,6 +52,16 @@ void mtd::Renderer::render
 	(void) device.waitForFences(1U, &(syncBundle.inFlightFence), vk::True, UINT64_MAX);
 	(void) device.resetFences(1U, &(syncBundle.inFlightFence));
 
+	static bool firstFrame = true;
+	if(firstFrame)
+		firstFrame = !firstFrame;
+	else
+	{
+		double timeMS = 0.0;
+		if(timer.readMilliseconds(currentImageIndex, timeMS))
+			benchmark.addGpuSample(timeMS);
+	}
+
 	vk::Result result = device.acquireNextImageKHR
 	(
 		swapchain.getSwapchain(),
@@ -93,6 +104,7 @@ void mtd::Renderer::render
 		guiHandler
 	);
 	commandHandler.submitDrawCommandBuffer(syncBundle);
+	benchmark.collectPixelData(resourceManager);
 
 	PROFILER_NEXT_STAGE("Present frame");
 	vk::Semaphore presentReadySemaphore = syncBundle.renderFinished;
@@ -154,6 +166,7 @@ void mtd::Renderer::recordDrawCommands
 
 	scene.bindMeshData(resourceManager, commandBuffer);
 
+	timer.begin(commandBuffer, currentImageIndex);
 	for(const ComputePipeline& computePipeline: pipelines.computePipelines)
 	{
 		PROFILER_NEXT_STAGE(computePipeline.getName().c_str());
@@ -166,6 +179,8 @@ void mtd::Renderer::recordDrawCommands
 		PROFILER_NEXT_STAGE(rayTracingPipeline.getName().c_str());
 		rayTracingPipeline.traceRays(commandBuffer, mtdDevice.getDLDI());
 	}
+	timer.end(commandBuffer, currentImageIndex);
+	benchmark.recordReadback(resourceManager, commandBuffer);
 
 	vk::Rect2D renderArea{};
 	renderArea.offset = vk::Offset2D{0, 0};

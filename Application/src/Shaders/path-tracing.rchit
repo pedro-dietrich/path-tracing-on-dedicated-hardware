@@ -51,6 +51,12 @@ layout(set = 0, binding = 9) uniform PathTracingData
 	uint padding1;
 	uint padding2;
 } auxData;
+layout(set = 0, binding = 10) buffer Benchmark
+{
+	PixelMetrics pixelMetrics[];
+};
+
+#include "benchmark.glsl"
 
 
 void getTriangleHitInfo(uint submeshIndexOffset, out vec3 normal)
@@ -71,6 +77,8 @@ void getTriangleHitInfo(uint submeshIndexOffset, out vec3 normal)
 
 void main()
 {
+	benchmarkHitRT(gl_LaunchIDEXT.xy, gl_LaunchSizeEXT.x);
+
 	RenderObject instance = instances[gl_InstanceCustomIndexEXT];
 	Submesh submesh = submeshes[instance.submeshOffset + gl_GeometryIndexEXT];
 
@@ -101,6 +109,7 @@ void main()
 
 		if(russianRoulette(payload.recursionDepth, payload.throughput, payload.randomState)) return;
 
+		benchmarkRayRT(gl_LaunchIDEXT.xy, gl_LaunchSizeEXT.x);
 		traceRayEXT
 		(
 			accelerationStructure,

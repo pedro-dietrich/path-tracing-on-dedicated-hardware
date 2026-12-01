@@ -20,6 +20,7 @@ namespace mtd
 			uint32_t getGraphicsFamilyIndex() const { return graphicsFamilyIndex.value(); }
 			uint32_t getPresentFamilyIndex() const { return presentFamilyIndex.value(); }
 			const std::vector<uint32_t>& getUniqueIndices() const { return queueFamilyIndices; }
+			uint32_t getTimestampValidBits() const { return timestampBits; }
 
 		private:
 			// Stores the queue family index that supports graphics computation
@@ -29,6 +30,9 @@ namespace mtd
 
 			// Unique queue family indices
 			std::vector<uint32_t> queueFamilyIndices;
+
+			// Number of valid bits for the timestamp
+			uint32_t timestampBits = 0U;
 
 			// Checks if all queue family indices have been set
 			inline bool isComplete() const;

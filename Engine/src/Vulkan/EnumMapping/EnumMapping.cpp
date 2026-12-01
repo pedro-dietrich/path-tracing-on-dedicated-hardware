@@ -50,9 +50,8 @@ vk::MemoryPropertyFlags mtd::EnumMapping::getMemoryProperties(GpuMemoryUsage mem
 	{
 		case GpuMemoryUsage::CpuUpload:
 		case GpuMemoryUsage::CpuUploadOnce:
-			return vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent;
 		case GpuMemoryUsage::CpuReadback:
-			return vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCached;
+			return vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent;
 		case GpuMemoryUsage::GpuOnly:
 			return vk::MemoryPropertyFlagBits::eDeviceLocal;
 		default:

@@ -61,10 +61,15 @@ layout(set = 0, binding = 9) uniform PathTracingData
 	uint padding1;
 	uint padding2;
 } auxData;
+layout(set = 0, binding = 10) buffer Benchmark
+{
+	PixelMetrics pixelMetrics[];
+};
 
 layout(set = 1, binding = 0, rgba8) uniform image2D outputImage;
 layout(set = 1, binding = 1, rgba32f) uniform image2D images[];
 
+#include "benchmark.glsl"
 #include "bvh4.glsl"
 
 
@@ -87,12 +92,14 @@ vec3 tracePath(Ray ray, inout uint randomState)
 
 	for(uint bounce = 0U; bounce < auxData.maxRecursionDepth; bounce++)
 	{
+		benchmarkRay();
 		HitInfo hitInfo = traceRay(ray, instances[0]);
 		if(!hitInfo.hit)
 		{
 			accumulatedLight += throughput * miss(bounce, ray.direction);
 			break;
 		}
+		benchmarkHit();
 
 		MaterialData material = materialData[hitInfo.materialOffset];
 		accumulatedLight += throughput * material.emissionAndIoR.rgb;
@@ -132,10 +139,12 @@ void main()
 
 	vec3 sampledLight = tracePath(ray, randomState);
 
-	vec3 accumulatedLight = imageLoad(images[0], ivec2(coord)).xyz;
+	vec3 accumulatedLight = imageLoad(images[0], coord).xyz;
 	accumulatedLight += (sampledLight - accumulatedLight) / (computeData.iterationCounter + 1U);
-	imageStore(images[0], ivec2(coord), vec4(accumulatedLight, 1.0f));
+	imageStore(images[0], coord, vec4(accumulatedLight, 1.0f));
 
 	reinhardToneMapping(accumulatedLight);
 	imageStore(outputImage, coord, vec4(accumulatedLight, 1.0f));
+
+	benchmarkFinish(coord, computeData.imagesSize.x);
 }
