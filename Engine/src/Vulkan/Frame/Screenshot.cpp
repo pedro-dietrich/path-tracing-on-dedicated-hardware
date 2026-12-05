@@ -135,7 +135,7 @@ void mtd::Screenshot::saveScreenshot(std::unique_ptr<Job> job)
     const Milliseconds milliseconds = std::chrono::duration_cast<Milliseconds>(currentTime.time_since_epoch());
     std::string path = std::format("./screenshots/{:%Y-%m-%d_%H.%M}.{:%S}.png", currentTime, milliseconds);
 
-    if(FileHandler::saveImage(path, job->dimensions, 4, pixels))
+    if(FileHandler::saveImage(path.c_str(), job->dimensions, 4, pixels))
         LOG_INFO("Screenshot saved at \"%s\".", path.c_str());
 
     job->device.destroyFence(job->copyFence);

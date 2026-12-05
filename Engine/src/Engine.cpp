@@ -7,8 +7,8 @@
 #include "Event/EventManager.hpp"
 #include "Vulkan/Image/SamplerManager.hpp"
 
-constexpr uint32_t WARMUP_COUNT = 50U;
-constexpr uint32_t MEASUREMENT_COUNT = 100U;
+constexpr uint32_t WARMUP_COUNT = 500U;
+constexpr uint32_t MEASUREMENT_COUNT = 2000U;
 
 mtd::Engine::Engine(const EngineInfo& info, Window& window)
 	: vulkanInstance{info},
@@ -143,6 +143,8 @@ void mtd::Engine::loadScene(const char* sceneFile)
 	createRenderResources(framebufferInfos, pipelineInfos);
 	scene.allocateResources(pipelines);
 	configureDescriptors();
+
+	EventManager::processEvents();
 
 	sampleCount = 0U;
 	scene.start();

@@ -111,7 +111,7 @@ vec3 tracePath(Ray ray, inout uint randomState)
 		);
 		if(!sampleData.valid) break;
 
-		ray.origin += ray.direction * hitInfo.t + 1e-6 * hitInfo.normal;
+		ray.origin += ray.direction * hitInfo.t + 1e-6f * hitInfo.normal;
 		ray.direction = sampleData.newRayDirection;
 
 		throughput *= sampleData.weight;
