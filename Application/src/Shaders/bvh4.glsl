@@ -2,9 +2,11 @@
 #define BVH
 
 #include "structs.glsl"
+#include "benchmark.glsl"
 
 bool intersectAABB(Ray ray, vec3 minAABB, vec3 maxAABB, out float hitDistance)
 {
+	benchmarkTestAABB();
 	vec3 t0 = (minAABB - ray.origin) / ray.direction;
 	vec3 t1 = (maxAABB - ray.origin) / ray.direction;
 	vec3 tMin = min(t0, t1);
@@ -22,6 +24,7 @@ bool intersectAABB(Ray ray, vec3 minAABB, vec3 maxAABB, out float hitDistance)
 
 bool intersectTriangle(Ray ray, vec3 v0, vec3 v1, vec3 v2, out vec2 uv, out float hitDistance)
 {
+	benchmarkTriangleTest();
 	vec3 edge1 = v1 - v0;
 	vec3 edge2 = v2 - v0;
 

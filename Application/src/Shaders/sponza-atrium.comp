@@ -36,38 +36,43 @@ layout(set = 0, binding = 3) readonly buffer Submeshes
 {
 	Submesh submeshes[];
 };
-layout(set = 0, binding = 4) uniform sampler2D textures[43];
-layout(std430, set = 0, binding = 5) readonly buffer Materials
+layout(std430, set = 0, binding = 4) readonly buffer Materials
 {
 	MaterialData materialData[];
 };
-layout(set = 0, binding = 6) readonly buffer MaterialIndexing
+layout(set = 0, binding = 5) readonly buffer MaterialIndexing
 {
 	uint materialOffsets[];
 };
-layout(set = 0, binding = 7) readonly buffer MaterialSets
+layout(set = 0, binding = 6) readonly buffer MaterialSets
 {
 	uint materialIDs[];
 };
-layout(set = 0, binding = 8) readonly buffer RenderObjects
+layout(set = 0, binding = 7) readonly buffer RenderObjects
 {
 	RenderObject instances[];
 };
-layout(set = 0, binding = 9) readonly buffer BlasBVH4
+layout(set = 0, binding = 8) readonly buffer BlasBVH4
 {
 	uint blasData[];
 };
-layout(set = 0, binding = 10) uniform PathTracingData
+layout(set = 0, binding = 9) uniform PathTracingData
 {
 	uint sceneNumber;
 	uint maxRecursionDepth;
 	uint padding1;
 	uint padding2;
 } auxData;
+layout(set = 0, binding = 10) buffer Benchmark
+{
+	PixelMetrics pixelMetrics[];
+};
+layout(set = 0, binding = 11) uniform sampler2D textures[43];
 
 layout(set = 1, binding = 0, rgba8) uniform image2D outputImage;
 layout(set = 1, binding = 1, rgba32f) uniform image2D images[];
 
+#include "benchmark.glsl"
 #include "bvh4.glsl"
 #include "surface.glsl"
 
@@ -79,6 +84,7 @@ vec3 tracePath(Ray ray, inout uint randomState)
 
 	for(uint bounce = 0U; bounce < auxData.maxRecursionDepth; bounce++)
 	{
+		benchmarkRay();
 		HitInfo hitInfo = traceRay(ray, instances[0]);
 		if(!hitInfo.hit)
 		{
@@ -88,6 +94,7 @@ vec3 tracePath(Ray ray, inout uint randomState)
 				accumulatedLight += throughput * vec3(15.0f);
 			break;
 		}
+		benchmarkHit();
 
 		TriangleBVH triangle = loadTriangle(hitInfo.triangleIndex);
 		uvec3 triangleIndices = uvec3(instances[0].vertexOffset) + triangle.indices;
@@ -137,10 +144,12 @@ void main()
 
 	vec3 sampledLight = tracePath(ray, randomState);
 
-	vec3 accumulatedLight = imageLoad(images[0], ivec2(coord)).xyz;
+	vec3 accumulatedLight = imageLoad(images[0], coord).xyz;
 	accumulatedLight += (sampledLight - accumulatedLight) / (computeData.iterationCounter + 1U);
-	imageStore(images[0], ivec2(coord), vec4(accumulatedLight, 1.0f));
+	imageStore(images[0], coord, vec4(accumulatedLight, 1.0f));
 
 	reinhardToneMapping(accumulatedLight);
 	imageStore(outputImage, coord, vec4(accumulatedLight, 1.0f));
+
+	benchmarkFinish(coord, computeData.imagesSize.x);
 }

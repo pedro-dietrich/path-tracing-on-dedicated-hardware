@@ -70,6 +70,14 @@ namespace mtd
 
 			// Copies data from the CPU to the GPU buffer at the specified location
 			bool updateBufferData(ResourceID id, uint64_t copySize, const void* srcData, uint64_t bufferOffset = 0UL);
+			// Copies data from a GPU buffer to another GPU buffer
+			bool copyFromBufferToBuffer
+			(
+				ResourceID srcID, ResourceID dstID, uint64_t copySize,
+				uint64_t srcOffset = 0UL, uint64_t dstOffset = 0UL
+			);
+			// Copies data from GPU buffer
+			bool copyDataFromBuffer(ResourceID id, uint64_t copySize, void* dstData, uint64_t bufferOffset = 0UL);
 			// Resizes the specified GPU buffer
 			bool resizeBuffer(ResourceID id, uint64_t newSize);
 

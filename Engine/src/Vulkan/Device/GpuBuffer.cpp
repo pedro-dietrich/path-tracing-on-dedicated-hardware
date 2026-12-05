@@ -109,7 +109,7 @@ void mtd::GpuBuffer::createDeviceLocal
 	stagingBuffer.copyMemoryToBuffer(dataSize, data);
 
 	create(stagingBuffer.size);
-	copyDataFromBuffer(stagingBuffer, commandHandler);
+	copyDataFromBuffer(stagingBuffer, commandHandler, size);
 }
 
 void mtd::GpuBuffer::resizeBuffer(const CommandHandler& commandHandler, vk::DeviceSize newSize)
@@ -125,7 +125,7 @@ void mtd::GpuBuffer::resizeBuffer(const CommandHandler& commandHandler, vk::Devi
 		usage | vk::BufferUsageFlagBits::eTransferSrc | vk::BufferUsageFlagBits::eTransferDst,
 		memoryProperties
 	};
-	newBuffer.copyDataFromBuffer(*this, commandHandler);
+	newBuffer.copyDataFromBuffer(*this, commandHandler, size);
 
 	device.getDevice().destroyBuffer(buffer);
 	device.getDevice().freeMemory(bufferMemory);
@@ -171,6 +171,28 @@ void mtd::GpuBuffer::copyMemoryFromBuffer(vk::DeviceSize copySize, void* dstData
 	device.getDevice().unmapMemory(bufferMemory);
 }
 
+void mtd::GpuBuffer::copyDataFromBuffer
+(
+	const GpuBuffer& srcBuffer, const CommandHandler& commandHandler,
+	vk::DeviceSize copySize, vk::DeviceSize srcOffset, vk::DeviceSize dstOffset
+) const
+{
+	vk::DeviceSize newCopySize = std::min(copySize, std::min(srcBuffer.size - srcOffset, size - dstOffset));
+	if(newCopySize != copySize || newCopySize == 0UL)
+		LOG_WARNING("Copy size between GPU buffers has been reduced due to available buffer space.");
+
+	vk::CommandBuffer commandBuffer = commandHandler.beginSingleTimeCommand();
+
+	vk::BufferCopy bufferCopy{};
+	bufferCopy.srcOffset = srcOffset;
+	bufferCopy.dstOffset = dstOffset;
+	bufferCopy.size = copySize;
+
+	commandBuffer.copyBuffer(srcBuffer.buffer, buffer, 1U, &bufferCopy);
+
+	commandHandler.endSingleTimeCommand(commandBuffer);
+}
+
 void mtd::GpuBuffer::updateDescriptorInfo(vk::DescriptorBufferInfo& descriptorInfo) const
 {
 	assert(buffer && size != 0UL && "The buffer must be properly created before updating the descriptor info.");
@@ -203,22 +225,6 @@ void mtd::GpuBuffer::allocateBufferMemory()
 	}
 
 	vulkanDevice.bindBufferMemory(buffer, bufferMemory, 0UL);
-}
-
-void mtd::GpuBuffer::copyDataFromBuffer(const GpuBuffer& srcBuffer, const CommandHandler& commandHandler) const
-{
-	vk::DeviceSize copySize = (size > srcBuffer.size) ? srcBuffer.size : size;
-
-	vk::CommandBuffer commandBuffer = commandHandler.beginSingleTimeCommand();
-
-	vk::BufferCopy bufferCopy{};
-	bufferCopy.srcOffset = 0UL;
-	bufferCopy.dstOffset = 0UL;
-	bufferCopy.size = copySize;
-
-	commandBuffer.copyBuffer(srcBuffer.buffer, buffer, 1U, &bufferCopy);
-
-	commandHandler.endSingleTimeCommand(commandBuffer);
 }
 
 uint32_t mtd::Memory::findMemoryTypeIndex

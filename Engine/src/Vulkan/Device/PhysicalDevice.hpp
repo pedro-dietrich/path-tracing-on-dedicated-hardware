@@ -20,7 +20,9 @@ namespace mtd
 			// Verifies if the hardware supports ray tracing
 			bool isRayTracingCompatible() const;
 
-			// Acquires the physical device ray tracing properties
+			// Fetches the physical device properties
+			const vk::PhysicalDeviceProperties2& getProperties() const { return properties; }
+			// Gets the physical device ray tracing properties
 			const vk::PhysicalDeviceRayTracingPipelinePropertiesKHR& fetchRayTracingProperties() const
 				{ return rayTracingProperties; }
 

@@ -3,12 +3,12 @@
 	"camera":
 	{
 		"orthographic": false,
-		"fov": 75.0,
+		"fov": 65.0,
 		"near-plane": 0.01,
 		"far-plane": 1000.0,
 		"view-width": 10.0,
-		"position": [-5.0, -6.0, -0.5],
-		"yaw": 1.57,
+		"position": [-11.0, -7.6, 1.0],
+		"yaw": 1.65,
 		"pitch": 0.3
 	},
 	"gpu-resources":
@@ -90,6 +90,12 @@
 				},
 				{
 					"binding": 10,
+					"type": 1,
+					"shader-stage": 127,
+					"count": 1
+				},
+				{
+					"binding": 11,
 					"type": 3,
 					"shader-stage": 127,
 					"count": 43
@@ -113,6 +119,7 @@
 				["RenderObjectsBuffer"],
 				["TLAS"],
 				["PathTracingData"],
+				["Benchmark"],
 				["Textures"]
 			]
 		}
@@ -129,8 +136,8 @@
 			"miss-shader": "path-tracing.rmiss.spv",
 			"descriptor-layouts": [0],
 			"descriptor-sets": [0],
-			"resolution-ratio-horizontal": 0.5,
-			"resolution-ratio-vertical": 0.5
+			"resolution-ratio-horizontal": 1.0,
+			"resolution-ratio-vertical": 1.0
 		}
 	],
 	"framebuffer-pipelines":

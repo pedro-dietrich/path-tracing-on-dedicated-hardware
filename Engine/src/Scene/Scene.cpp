@@ -44,7 +44,7 @@ void mtd::Scene::allocateResources(PipelineBundle& pipelines)
 
 	std::unordered_map<vk::DescriptorType, uint32_t> totalDescriptorTypeCount;
 	totalDescriptorTypeCount[vk::DescriptorType::eUniformBuffer] = 1U;
-	totalDescriptorTypeCount[vk::DescriptorType::eStorageBuffer] = 7U;
+	totalDescriptorTypeCount[vk::DescriptorType::eStorageBuffer] = 9U;
 
 	uint32_t totalImageSamplerCount = gpuResources.textureIDs.size() + 1U;
 	for(const FramebufferPipeline& fbPipeline: pipelines.framebufferPipelines)

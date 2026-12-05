@@ -49,6 +49,7 @@ namespace mtd
 			Swapchain swapchain;
 			std::vector<Framebuffer> framebuffers;
 			CommandHandler commandHandler;
+			Benchmark benchmark;
 			Renderer renderer;
 			ImGuiHandler imGuiHandler;
 			ResourceManager resourceManager;
@@ -78,6 +79,9 @@ namespace mtd
 			std::string sceneFileToLoad;
 			std::mutex sceneLoadMutex;
 			std::condition_variable sceneLoadCV;
+
+			// Counter for colected samples
+			uint32_t sampleCount = 0U;
 
 			// Runs the update loop (update thread)
 			void updateLoop(const std::function<void(double)>& onUpdateCallback);

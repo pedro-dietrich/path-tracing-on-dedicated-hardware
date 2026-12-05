@@ -18,21 +18,23 @@ namespace mtd
 
 			// Device getters
 			const vk::Device& getDevice() const { return device; }
-			const vk::PhysicalDevice& getPhysicalDevice() const
-				{ return physicalDevice.getPhysicalDevice(); }
+			const vk::PhysicalDevice& getPhysicalDevice() const { return physicalDevice.getPhysicalDevice(); }
 			const vk::detail::DispatchLoaderDynamic& getDLDI() const { return *dldi; }
 
 			// Queue getters
 			const QueueFamilies& getQueueFamilies() const { return queueFamilies; }
 			const vk::Queue getGraphicsQueue() const
-				{ return device.getQueue(queueFamilies.getGraphicsFamilyIndex(), 0); }
+				{ return device.getQueue(queueFamilies.getGraphicsFamilyIndex(), 0U); }
 			const vk::Queue getPresentQueue() const
-				{ return device.getQueue(queueFamilies.getPresentFamilyIndex(), 0); }
+				{ return device.getQueue(queueFamilies.getPresentFamilyIndex(), 0U); }
 
 			// Checks if hardware ray tracing is enabled
 			bool isRayTracingEnabled() const { return rayTracingEnabled; }
 
-			// Acquires the physical device ray tracing properties
+			// Fetches the physical device properties
+			const vk::PhysicalDeviceProperties2& getPhysicalDeviceProperties() const
+				{ return physicalDevice.getProperties(); }
+			// Gets the physical device ray tracing properties
 			const vk::PhysicalDeviceRayTracingPipelinePropertiesKHR& fetchRayTracingProperties() const
 				{ return physicalDevice.fetchRayTracingProperties(); }
 

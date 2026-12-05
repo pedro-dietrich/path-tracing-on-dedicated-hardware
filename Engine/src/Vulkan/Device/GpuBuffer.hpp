@@ -41,6 +41,12 @@ namespace mtd
 			void copyMemoryToBuffer(vk::DeviceSize copySize, const void* srcData, vk::DeviceSize bufferOffset = 0UL);
 			// Copies data from the buffer
 			void copyMemoryFromBuffer(vk::DeviceSize copySize, void* dstData, vk::DeviceSize bufferOffset = 0UL) const;
+			// Copies the data from another buffer to this buffer
+			void copyDataFromBuffer
+			(
+				const GpuBuffer& srcBuffer, const CommandHandler& commandHandler,
+				vk::DeviceSize copySize, vk::DeviceSize srcOffset = 0UL, vk::DeviceSize dstOffset = 0UL
+			) const;
 
 			// Updates the descriptor info with the buffer data
 			void updateDescriptorInfo(vk::DescriptorBufferInfo& descriptorInfo) const;
@@ -60,8 +66,6 @@ namespace mtd
 
 			// Allocates memory for the buffer
 			void allocateBufferMemory();
-			// Copies the data from another buffer to this buffer
-			void copyDataFromBuffer(const GpuBuffer& srcBuffer, const CommandHandler& commandHandler) const;
 	};
 
 	// Handles GPU memory management

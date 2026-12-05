@@ -87,6 +87,12 @@
 					"type": 0,
 					"shader-stage": 127,
 					"count": 1
+				},
+				{
+					"binding": 10,
+					"type": 1,
+					"shader-stage": 127,
+					"count": 1
 				}
 			]
 		}
@@ -106,7 +112,8 @@
 				["MaterialSetBuffer"],
 				["RenderObjectsBuffer"],
 				["TLAS"],
-				["PathTracingData"]
+				["PathTracingData"],
+				["Benchmark"]
 			]
 		}
 	],

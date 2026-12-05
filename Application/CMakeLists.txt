@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.31)
 # Application project
 project(PathTracing)
 # Application name
-set(APP app)
+set(PATH_TRACING path_tracing)
 
 # Defines language version to C++20
 set(CMAKE_CXX_STANDARD 20)
@@ -57,27 +57,27 @@ file(GLOB_RECURSE APP_SRC_FILES "src/**.cpp")
 
 # Creates a window only application (no terminal) for Windows on release builds
 if(WIN32 AND CMAKE_BUILD_TYPE MATCHES "^(Release|MinSizeRel)$")
-	add_executable(${APP} WIN32 ${APP_SRC_FILES})
-	add_compile_definitions(${APP} PRIVATE MTD_APP_WINDOW_ONLY)
+	add_executable(${PATH_TRACING} WIN32 ${APP_SRC_FILES})
+	add_compile_definitions(${PATH_TRACING} PRIVATE MTD_APP_WINDOW_ONLY)
 else()
-	add_executable(${APP} ${APP_SRC_FILES})
+	add_executable(${PATH_TRACING} ${APP_SRC_FILES})
 endif()
 
 # The application depends on the shaders compilation
-add_dependencies(${APP} SHADERS)
+add_dependencies(${PATH_TRACING} SHADERS)
 
 # Configures the Meltdown library
-target_link_libraries(${APP} PRIVATE meltdown imgui::imgui)
+target_link_libraries(${PATH_TRACING} PRIVATE meltdown imgui::imgui)
 
 # Copies DLL files when necessary
 if(WIN32 AND MTD_SHARED_LIB)
 	add_custom_command(
-		TARGET ${APP}
+		TARGET ${PATH_TRACING}
 		POST_BUILD
-		COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_RUNTIME_DLLS:${APP}> $<TARGET_FILE_DIR:${APP}>
+		COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_RUNTIME_DLLS:${PATH_TRACING}> $<TARGET_FILE_DIR:${PATH_TRACING}>
 		COMMAND_EXPAND_LISTS
 	)
 endif()
 
 # Copies the selected files to the install location
-install(TARGETS ${APP} DESTINATION .)
+install(TARGETS ${PATH_TRACING} DESTINATION .)

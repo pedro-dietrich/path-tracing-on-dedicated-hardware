@@ -74,17 +74,28 @@ void* mtd::FileHandler::readImage(std::string_view path, UIntVec2& dimensions, u
 
 bool mtd::FileHandler::saveImage
 (
-	std::string_view path, UIntVec2 dimensions, int channels, const std::vector<uint8_t>& pixels
+	const std::filesystem::path& path, UIntVec2 dimensions, int channels, const std::vector<uint8_t>& pixels
 )
 {
+	if(path.has_parent_path())
+	{
+		std::error_code code;
+		std::filesystem::create_directories(path.parent_path(), code);
+		if(code)
+		{
+			LOG_ERROR("Failed to create parent files to save image as \"%s\".", path.string().c_str());
+			return false;
+		}
+	}
+
 	const int result = stbi_write_png
 	(
-		path.data(), dimensions.x, dimensions.y, channels, pixels.data(), static_cast<int>(dimensions.x * channels)
+		path.string().c_str(), dimensions.x, dimensions.y, channels,
+		pixels.data(), static_cast<int>(dimensions.x * channels)
 	);
-
 	if(result == 0)
 	{
-		LOG_ERROR("Failed to save image as \"%s\".", path.data());
+		LOG_ERROR("Failed to save image as \"%s\".", path.string().c_str());
 		return false;
 	}
 

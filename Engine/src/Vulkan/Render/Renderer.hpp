@@ -1,11 +1,13 @@
 #pragma once
 
 #include "RenderObjectManager.hpp"
+#include "../Device/TimerGPU.hpp"
 #include "../Frame/Swapchain.hpp"
 #include "../Frame/Framebuffer.hpp"
 #include "../ImGui/ImGuiHandler.hpp"
 #include "../Pipeline/PipelineBundles.hpp"
 #include "../../Scene/Scene.hpp"
+#include "../../Utils/Benchmark.hpp"
 
 namespace mtd
 {
@@ -13,7 +15,7 @@ namespace mtd
 	class Renderer
 	{
 		public:
-			Renderer(const Device& mtdDevice);
+			Renderer(const Device& mtdDevice, Benchmark& benchmark, uint32_t framesInFlight);
 			~Renderer() = default;
 
 			Renderer(const Renderer&) = delete;
@@ -64,6 +66,10 @@ namespace mtd
 			EventCallbackHandle screenshotCallbackHandle;
 			// Flag for a pending screenshot
 			bool pendingScreenshot = false;
+
+			// Timings in the GPU
+			mutable TimerGPU timer;
+			Benchmark& benchmark;
 
 			// Device reference
 			const Device& mtdDevice;
