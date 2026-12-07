@@ -1,0 +1,28 @@
+Input Compute: .\ImageCompare\reference_images\sponza_atrium_compute_65536spp.png
+Input Ray Tracing: .\ImageCompare\reference_images\sponza_atrium_rt_65536spp.png
+Width: 1920
+Height: 1080
+Pixels: 2073600
+Analyzed channels: RGB (alpha ignored)
+Assumed transfer function: sRGB
+Difference image: per-channel absolute 8-bit difference x 8, clamped to 255
+
+[PNG encoded RGB]
+MAE (0..1): 0.00447303228141
+MSE (0..1 squared): 4.54598099952e-05
+RMSE (0..1): 0.00674238904211
+PSNR (dB): 43.4237238379
+Maximum absolute channel difference (0..1): 0.152941176471
+
+[Linearized RGB after inverse sRGB transfer]
+MAE (0..1): 0.00169692397583
+MSE (0..1 squared): 1.24880442537e-05
+RMSE (0..1): 0.00353384270358
+PSNR (dB): 49.0350557094
+Maximum absolute channel difference (0..1): 0.151321407756
+
+[Pixel differences based on original 8-bit PNG]
+Exactly equal pixels (%): 12.2613811728
+Pixels with any channel difference > 1/255 (%): 41.1560088735
+Pixels with any channel difference > 5/255 (%): 1.97554976852
+Pixels with any channel difference > 16/255 (%): 0.0170717592593
