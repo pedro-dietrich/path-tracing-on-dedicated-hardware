@@ -1,0 +1,28 @@
+Input Compute: .\ImageCompare\reference_images\cornell_box_compute_65536spp.png
+Input Ray Tracing: .\ImageCompare\reference_images\cornell_box_rt_65536spp.png
+Width: 1920
+Height: 1080
+Pixels: 2073600
+Analyzed channels: RGB (alpha ignored)
+Assumed transfer function: sRGB
+Difference image: per-channel absolute 8-bit difference x 8, clamped to 255
+
+[PNG encoded RGB]
+MAE (0..1): 0.00247396841978
+MSE (0..1 squared): 2.50974271138e-05
+RMSE (0..1): 0.00500973323778
+PSNR (dB): 46.0037079834
+Maximum absolute channel difference (0..1): 0.149019607843
+
+[Linearized RGB after inverse sRGB transfer]
+MAE (0..1): 0.000933188126621
+MSE (0..1 squared): 5.03205091286e-06
+RMSE (0..1): 0.00224322333103
+PSNR (dB): 52.9825497347
+Maximum absolute channel difference (0..1): 0.0781067312241
+
+[Pixel differences based on original 8-bit PNG]
+Exactly equal pixels (%): 51.8390721451
+Pixels with any channel difference > 1/255 (%): 29.8975212191
+Pixels with any channel difference > 5/255 (%): 1.30743634259
+Pixels with any channel difference > 16/255 (%): 0.00270061728395
