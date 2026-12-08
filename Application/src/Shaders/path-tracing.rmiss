@@ -22,7 +22,7 @@ void main()
 	{
 		case 4:
 			if(payload.recursionDepth > 0)
-				ambientLight = max(0.0f, dot(vec3(0.1732f, -0.9f, -0.4f), gl_WorldRayDirectionEXT)) * vec3(1.2f);
+				ambientLight = max(0.0f, dot(vec3(0.1732f, -0.9f, -0.4f), gl_WorldRayDirectionEXT)) * vec3(1.5f);
 			break;
 
 		case 5:

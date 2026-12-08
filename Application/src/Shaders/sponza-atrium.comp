@@ -109,6 +109,8 @@ vec3 tracePath(Ray ray, inout uint randomState)
 
 		accumulatedLight += throughput * surface.emission;
 
+		if(bounce + 1U >= auxData.maxRecursionDepth) break;
+
 		SampleData sampleData = sampleBRDF
 		(
 			-ray.direction, surface.shadingNormal, randomState,
@@ -116,12 +118,12 @@ vec3 tracePath(Ray ray, inout uint randomState)
 		);
 		if(!sampleData.valid) break;
 
-		ray.origin += ray.direction * hitInfo.t + 1e-5 * surface.geometricNormal;
+		ray.origin += ray.direction * hitInfo.t + 1e-4f * surface.geometricNormal;
 		ray.direction = sampleData.newRayDirection;
 
 		throughput *= sampleData.weight;
 
-		if(russianRoulette(bounce, throughput, randomState)) break;
+		if(russianRoulette(bounce + 1U, throughput, randomState)) break;
 	}
 
 	return accumulatedLight;
