@@ -1,28 +1,28 @@
-Input Compute: .\ImageCompare\reference_images\stanford_dragon_compute_65536spp.png
-Input Ray Tracing: .\ImageCompare\reference_images\stanford_dragon_rt_65536spp.png
+Input Compute: .\ImageCompare\reference_images\stanford_dragon_compute.png
+Input Ray Tracing: .\ImageCompare\reference_images\stanford_dragon_ray_tracing.png
 Width: 1920
 Height: 1080
 Pixels: 2073600
 Analyzed channels: RGB (alpha ignored)
 Assumed transfer function: sRGB
-Difference image: per-channel absolute 8-bit difference x 8, clamped to 255
+Difference image: per-channel absolute 8-bit difference x 16, clamped to 255
 
 [PNG encoded RGB]
-MAE (0..1): 0.00435457516345
-MSE (0..1 squared): 0.000150489741205
-RMSE (0..1): 0.012267426022
-PSNR (dB): 38.2249310465
-Maximum absolute channel difference (0..1): 0.101960784314
+MAE (0..1): 5.37538832405e-05
+MSE (0..1 squared): 2.10844040674e-07
+RMSE (0..1): 0.000459177569873
+PSNR (dB): 66.7603866944
+Maximum absolute channel difference (0..1): 0.0117647058824
 
 [Linearized RGB after inverse sRGB transfer]
-MAE (0..1): 0.00151218239071
-MSE (0..1 squared): 3.11255318047e-05
-RMSE (0..1): 0.00557902606238
-PSNR (dB): 45.0688321956
-Maximum absolute channel difference (0..1): 0.046043379468
+MAE (0..1): 1.50563653513e-05
+MSE (0..1 squared): 2.36151695145e-08
+RMSE (0..1): 0.00015367227959
+PSNR (dB): 76.2680893262
+Maximum absolute channel difference (0..1): 0.00379368083792
 
 [Pixel differences based on original 8-bit PNG]
-Exactly equal pixels (%): 79.173273534
-Pixels with any channel difference > 1/255 (%): 20.4588155864
-Pixels with any channel difference > 5/255 (%): 16.0486593364
-Pixels with any channel difference > 16/255 (%): 0.000144675925926
+Exactly equal pixels (%): 96.232494213
+Pixels with any channel difference > 1/255 (%): 0.000337577160494
+Pixels with any channel difference > 5/255 (%): 0
+Pixels with any channel difference > 16/255 (%): 0

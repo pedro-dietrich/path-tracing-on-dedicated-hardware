@@ -217,7 +217,7 @@ int main(int argc, char** argv)
 
         const Image compute = loadPng(computePath);
         const Image rt = loadPng(rtPath);
-        constexpr int amplification = 8;
+        constexpr int amplification = 16;
         const Result result = compare(compute, rt, amplification);
 
         if(!stbi_write_png

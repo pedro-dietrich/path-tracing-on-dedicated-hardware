@@ -81,6 +81,7 @@ void main()
 	);
 
 	payload.light += payload.throughput * surface.emission;
+	payload.recursionDepth++;
 
 	if(payload.recursionDepth < auxData.maxRecursionDepth)
 	{
@@ -96,7 +97,6 @@ void main()
 		newRay.direction = sampleData.newRayDirection;
 
 		payload.throughput *= sampleData.weight;
-		payload.recursionDepth++;
 
 		if(russianRoulette(payload.recursionDepth, payload.throughput, payload.randomState)) return;
 
@@ -108,7 +108,7 @@ void main()
 			0xFF,
 			0, 0,
 			0,
-			newRay.origin, 1e-3f,
+			newRay.origin, 1e-4f,
 			newRay.direction, 1e6f,
 			0
 		);

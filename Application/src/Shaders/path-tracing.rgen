@@ -60,8 +60,8 @@ void main()
 		0xFF,
 		0, 0,
 		0,
-		ray.origin, 0.001f,
-		ray.direction, 10000.0f,
+		ray.origin, 1e-4f,
+		ray.direction, 1e6f,
 		0
 	);
 
