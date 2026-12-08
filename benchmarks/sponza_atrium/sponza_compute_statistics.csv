@@ -1,0 +1,9 @@
+metric,value
+samples,207360000
+mean_rays_per_frame,7008496.43
+mean_aabb_tests_per_frame,689300576.52
+mean_triangle_tests_per_frame,26346744.76
+mean_hits_per_frame,6911165.33
+rays_per_sample,3.37986903453
+aabb_tests_per_ray,98.3521335003
+triangle_tests_per_ray,3.7592577842

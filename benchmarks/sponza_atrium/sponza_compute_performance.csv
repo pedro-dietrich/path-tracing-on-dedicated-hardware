@@ -1,0 +1,13 @@
+metric,value
+gpu_mean_ms,34.19659514
+gpu_median_ms,34.22142
+gpu_stddev_ms,0.189870352548
+gpu_min_ms,33.41568
+gpu_max_ms,34.78272
+gpu_p95_ms,34.4782
+frame_mean_ms,34.6436168741
+frame_stddev_ms,34.2997606832
+frame_p95_ms,69.3738021851
+samples_per_second,60637615.8653
+gpu_measurements,2000
+frame_measurements,2000
