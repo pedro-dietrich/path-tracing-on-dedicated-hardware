@@ -1,6 +1,7 @@
 #include <pch.hpp>
 #include "BlasBuilder.hpp"
 
+#include <barrier>
 #include <numeric>
 
 #include "../../Utils/Logger.hpp"
@@ -90,7 +91,40 @@ namespace mtd::BlasBuilder
 		return (spreadBits(x) << 2U) | (spreadBits(y) << 1U) | spreadBits(z);
 	}
 
+	// Collapses the BVH2 into a BVH4
 	static uint32_t emit(const std::vector<TempNode>& temp, uint32_t id, std::vector<NodeBVH4>& bvh4);
+
+	// Handler for the multithreaded BVH build
+	class NearestNodeWorkers
+	{
+		public:
+			explicit NearestNodeWorkers(size_t workerCount);
+			~NearestNodeWorkers();
+
+			void find
+			(
+				const std::vector<TempNode>& nodes,
+				const std::vector<uint32_t>& active,
+				std::vector<uint32_t>& output
+			);
+			static void findRange
+			(
+				size_t beginIndex, size_t endIndex, const std::vector<TempNode>& temp,
+				const std::vector<uint32_t>& activeNodes, std::vector<uint32_t>& nearest
+			);
+
+		private:
+			void run(size_t workerIndex);
+
+			std::barrier<> startBarrier;
+			std::barrier<> finishBarrier;
+			const size_t workerCount;
+			std::vector<std::jthread> threads;
+			const std::vector<TempNode>* temp = nullptr;
+			const std::vector<uint32_t>* activeNodes = nullptr;
+			std::vector<uint32_t>* nearest = nullptr;
+			bool stopping = false;
+	};
 }
 
 bool mtd::BlasBuilder::buildBLAS
@@ -148,39 +182,33 @@ bool mtd::BlasBuilder::buildBLAS
 		return convertToMorton(temp[a].aabb.center(), meshAABB) < convertToMorton(temp[b].aabb.center(), meshAABB);
 	});
 
+	constexpr size_t PARALLEL_THRESHOLD = 4096;
+	size_t availableThreads = std::thread::hardware_concurrency();
+	size_t workerCount = availableThreads > 1 ? availableThreads : 0;
+	workerCount = std::min(workerCount, static_cast<size_t>(15));
+	workerCount = std::min(workerCount, (activeNodes.size() - 1U) / PARALLEL_THRESHOLD);
+	std::unique_ptr<NearestNodeWorkers> workers;
+	if(workerCount > 0)
+		workers = std::make_unique<NearestNodeWorkers>(workerCount);
+
 	while(activeNodes.size() > 1)
 	{
 		size_t activeCount = activeNodes.size();
 		std::vector<uint32_t> nearest(activeCount, INVALID_NODE);
-		for(size_t i = 0; i < activeCount; i++)
-		{
-			size_t begin = (i > WINDOW) ? i - WINDOW : 0;
-			size_t end = std::min(activeCount - 1, i + WINDOW);
-			float best = std::numeric_limits<float>::infinity();
-			size_t bestDistance = std::numeric_limits<size_t>::max();
-			size_t preferred = i ^ 1;
 
-			for(size_t j = begin; j <= end; j++)
-			{
-				if(i == j) continue;
-				float score = mergeAABB(temp[activeNodes[i]].aabb, temp[activeNodes[j]].aabb).halfArea();
-				size_t distance = (i > j) ? (i - j) : (j - i);
-				if(score < best || (score == best && nearest[i] != preferred && (j == preferred || (j != preferred && distance < bestDistance))))
-				{
-					best = score;
-					nearest[i] = static_cast<uint32_t>(j);
-					bestDistance = distance;
-				}
-			}
-		}
+		if(workers && activeCount >= PARALLEL_THRESHOLD)
+			workers->find(temp, activeNodes, nearest);
+		else
+			NearestNodeWorkers::findRange(0, activeCount, temp, activeNodes, nearest);
 
 		std::vector<uint32_t> next;
 		next.reserve(activeCount);
 		uint32_t mergedNodesCount = 0U;
+
 		for(size_t i = 0; i < activeCount; i++)
 		{
 			size_t j = nearest[i];
-			if(nearest[j] != i || j == INVALID_NODE)
+			if(j == INVALID_NODE || nearest[j] != i)
 			{
 				next.push_back(activeNodes[i]);
 				continue;
@@ -191,6 +219,7 @@ bool mtd::BlasBuilder::buildBLAS
 				LOG_ERROR("Exceeded the node count limit (%d) while building the mesh BVH4.", NODE_INDEX_MASK);
 				return false;
 			}
+
 			uint32_t nodeA = activeNodes[i];
 			uint32_t nodeB = activeNodes[j];
 			next.push_back(static_cast<uint32_t>(temp.size()));
@@ -266,4 +295,83 @@ uint32_t mtd::BlasBuilder::emit(const std::vector<TempNode>& temp, uint32_t id, 
 		bvh4[newNodeReference].children[k] = ChildBVH{temp[child].aabb.min, nodeRef, temp[child].aabb.max};
 	}
 	return newNodeReference;
+}
+
+mtd::BlasBuilder::NearestNodeWorkers::NearestNodeWorkers(size_t workerCount)
+	: startBarrier(workerCount + 1), finishBarrier(workerCount + 1), workerCount{workerCount}
+{
+	threads.reserve(workerCount);
+	for(size_t i = 0; i < workerCount; i++)
+		threads.emplace_back(&NearestNodeWorkers::run, this, i);
+}
+
+mtd::BlasBuilder::NearestNodeWorkers::~NearestNodeWorkers()
+{
+	stopping = true;
+	startBarrier.arrive_and_wait();
+}
+
+void mtd::BlasBuilder::NearestNodeWorkers::find
+(
+	const std::vector<TempNode>& nodes,
+	const std::vector<uint32_t>& active,
+	std::vector<uint32_t>& output
+)
+{
+	temp = &nodes;
+	activeNodes = &active;
+	nearest = &output;
+
+	startBarrier.arrive_and_wait();
+	findRange(active.size() * workerCount / (workerCount + 1), active.size(), nodes, active, output);
+	finishBarrier.arrive_and_wait();
+}
+
+void mtd::BlasBuilder::NearestNodeWorkers::findRange
+(
+	size_t beginIndex, size_t endIndex, const std::vector<TempNode>& temp,
+	const std::vector<uint32_t>& activeNodes, std::vector<uint32_t>& nearest
+)
+{
+	const size_t activeCount = activeNodes.size();
+	for(size_t i = beginIndex; i < endIndex; i++)
+	{
+		size_t begin = (i > WINDOW) ? i - WINDOW : 0;
+		size_t end = std::min(activeCount - 1, i + WINDOW);
+		float best = std::numeric_limits<float>::infinity();
+		size_t bestDistance = std::numeric_limits<size_t>::max();
+		size_t preferred = i ^ 1;
+
+		for(size_t j = begin; j <= end; j++)
+		{
+			if(i == j) continue;
+			float score = mergeAABB(temp[activeNodes[i]].aabb, temp[activeNodes[j]].aabb).halfArea();
+			size_t distance = (i > j) ? (i - j) : (j - i);
+			if
+			(
+				score < best || (score == best && nearest[i] != preferred
+				&& (j == preferred || (j != preferred && distance < bestDistance)))
+			)
+			{
+				best = score;
+				nearest[i] = static_cast<uint32_t>(j);
+				bestDistance = distance;
+			}
+		}
+	}
+}
+
+void mtd::BlasBuilder::NearestNodeWorkers::run(size_t workerIndex)
+{
+	while(true)
+	{
+		startBarrier.arrive_and_wait();
+		if(stopping) return;
+
+		const size_t count = activeNodes->size();
+		const size_t begin = count * workerIndex / (workerCount + 1);
+		const size_t end = count * (workerIndex + 1) / (workerCount + 1);
+		findRange(begin, end, *temp, *activeNodes, *nearest);
+		finishBarrier.arrive_and_wait();
+	}
 }
